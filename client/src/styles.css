@@ -646,12 +646,19 @@ body {
   content: "";
   position: absolute;
   bottom: -3px;
-  right: -2px;
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: inherit;
   box-shadow: 0 0 0 2px var(--chat-bg);
+}
+
+.from-them .reaction-badge:first-child::after {
+  right: -2px;
+}
+
+.from-me .reaction-badge:first-child::after {
+  left: -2px;
 }
 
 .tapback-glyph {
