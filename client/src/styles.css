@@ -670,6 +670,10 @@ body {
   letter-spacing: -0.03em;
 }
 
+.reaction-emoji {
+  line-height: 1;
+}
+
 .tapback-haha {
   text-align: center;
   line-height: 0.95;

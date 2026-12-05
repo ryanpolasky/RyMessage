@@ -88,10 +88,11 @@ interface Message {
   unsent?: boolean | null;
 }
 
-type TapbackKind = "love" | "like" | "dislike" | "laugh" | "emphasize" | "question";
+type TapbackKind = "love" | "like" | "dislike" | "laugh" | "emphasize" | "question" | "emoji";
 
 interface Reaction {
   kind: TapbackKind;
+  emoji?: string | null;
   sender: Participant | null;
   isFromMe: boolean;
   sentAt: string;
@@ -130,7 +131,7 @@ interface Contact {
 
 `clientId` echoes the client-generated id supplied at send time so optimistic messages can be reconciled with their final records.
 
-`reactions` holds at most one tapback per participant, matching iMessage. `replyTo` is the id of the message this one replies to (the thread originator), or `null`.
+`reactions` holds at most one tapback per participant, matching iMessage. A reaction of kind `"emoji"` carries the reacted character in `emoji`; those come from iOS 18+ emoji tapbacks or from reactions in SMS/RCS groups, where the server matches fallback texts like `Reacted 🔥 to "..."` back to their target message and drops the fallback text itself. `replyTo` is the id of the message this one replies to (the thread originator), or `null`.
 
 `editedAt` is when the message was last edited, and is absent or `null` for messages that were never edited. `text` always holds the latest version.
 

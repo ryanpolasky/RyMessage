@@ -101,10 +101,12 @@ enum TapbackKind: String, Content {
     case laugh
     case emphasize
     case question
+    case emoji
 }
 
 struct Reaction: Content {
     var kind: TapbackKind
+    var emoji: String?
     var sender: Participant?
     var isFromMe: Bool
     var sentAt: Date

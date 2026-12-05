@@ -104,8 +104,8 @@ function msg(
   };
 }
 
-function react(message: Message, kind: TapbackKind, sender: Participant | null, minsAgo: number) {
-  message.reactions.push({ kind, sender, isFromMe: sender === null, sentAt: minutesAgo(minsAgo) });
+function react(message: Message, kind: TapbackKind, sender: Participant | null, minsAgo: number, emoji: string | null = null) {
+  message.reactions.push({ kind, emoji, sender, isFromMe: sender === null, sentAt: minutesAgo(minsAgo) });
 }
 
 const history: Record<string, Message[]> = {
@@ -157,6 +157,7 @@ const group = history["c-group"];
 react(group[5], "question", jordan, 283);
 react(group[5], "laugh", null, 283);
 react(group[6], "dislike", sam, 11);
+react(group[6], "emoji", jordan, 10, "🔥");
 const robbedReply = msg("c-group", null, "we absolutely got robbed", 283);
 robbedReply.replyTo = group[4].id;
 const riggedReply = msg("c-group", null, "the mercury question was rigged anyway", 282);

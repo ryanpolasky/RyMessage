@@ -14,8 +14,14 @@ const HEART = "M8 14s-6-3.87-6-8a3.5 3.5 0 0 1 6-2.45A3.5 3.5 0 0 1 14 6c0 4.13-
 const THUMB =
   "M2 7h2.5v7H2zM6 14h5.6a1.5 1.5 0 0 0 1.46-1.16l1-4.3A1.5 1.5 0 0 0 12.6 6.7H9.5l.5-2.6A1.4 1.4 0 0 0 8.6 2.5L6 7z";
 
-export function TapbackIcon({ kind, size }: { kind: TapbackKind; size: number }) {
+export function TapbackIcon({ kind, size, emoji }: { kind: TapbackKind; size: number; emoji?: string | null }) {
   switch (kind) {
+    case "emoji":
+      return (
+        <span className="reaction-emoji" style={{ fontSize: size }}>
+          {emoji}
+        </span>
+      );
     case "love":
       return (
         <svg viewBox="0 0 16 16" width={size} height={size}>
@@ -57,37 +63,46 @@ export function TapbackIcon({ kind, size }: { kind: TapbackKind; size: number })
   }
 }
 
+function reactionKey(reaction: Reaction): string {
+  return reaction.kind === "emoji" ? `emoji:${reaction.emoji ?? ""}` : reaction.kind;
+}
+
 export function ReactionBadges({ reactions }: { reactions: Reaction[] }) {
-  const initialKinds = useRef(new Set(reactions.map((r) => r.kind)));
+  const initialKinds = useRef(new Set(reactions.map(reactionKey)));
   if (reactions.length === 0) return null;
-  const byKind = new Map<TapbackKind, Reaction[]>();
+  const byKind = new Map<string, Reaction[]>();
   for (const r of [...reactions].sort((a, b) => Date.parse(a.sentAt) - Date.parse(b.sentAt))) {
-    const list = byKind.get(r.kind) ?? [];
-    byKind.delete(r.kind);
-    byKind.set(r.kind, [...list, r]);
+    const key = reactionKey(r);
+    const list = byKind.get(key) ?? [];
+    byKind.delete(key);
+    byKind.set(key, [...list, r]);
   }
   const groups = [...byKind].reverse();
 
   return (
     <div className="reactions">
-      {groups.map(([kind, list], i) => {
-        const label = TAPBACKS.find((t) => t.kind === kind)?.label;
+      {groups.map(([key, list], i) => {
+        const first = list[0];
+        const label =
+          first.kind === "emoji"
+            ? (first.emoji ?? "Reaction")
+            : TAPBACKS.find((t) => t.kind === first.kind)?.label;
         const names = list.map((r) =>
           r.isFromMe ? "You" : (r.sender?.displayName ?? r.sender?.handle ?? "Someone")
         );
         return (
           <span
-            key={kind}
+            key={key}
             className={[
               "reaction-badge",
-              `kind-${kind}`,
+              `kind-${first.kind}`,
               list.some((r) => r.isFromMe) ? "mine" : "",
-              initialKinds.current.has(kind) ? "" : "reaction-pop",
+              initialKinds.current.has(key) ? "" : "reaction-pop",
             ].join(" ")}
             style={{ zIndex: groups.length - i }}
             title={`${label}: ${names.join(", ")}`}
           >
-            <TapbackIcon kind={kind} size={14} />
+            <TapbackIcon kind={first.kind} size={14} emoji={first.emoji} />
           </span>
         );
       })}

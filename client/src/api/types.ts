@@ -73,10 +73,11 @@ export interface Message {
   unsent?: boolean | null;
 }
 
-export type TapbackKind = "love" | "like" | "dislike" | "laugh" | "emphasize" | "question";
+export type TapbackKind = "love" | "like" | "dislike" | "laugh" | "emphasize" | "question" | "emoji";
 
 export interface Reaction {
   kind: TapbackKind;
+  emoji?: string | null;
   sender: Participant | null;
   isFromMe: boolean;
   sentAt: string;
