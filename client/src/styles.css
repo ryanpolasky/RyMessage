@@ -650,17 +650,12 @@ body {
   content: "";
   position: absolute;
   bottom: -3px;
-  left: -2px;
+  right: -2px;
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: inherit;
   box-shadow: 0 0 0 2px var(--chat-bg);
-}
-
-.reaction-badge.mine:first-child::after {
-  left: auto;
-  right: -2px;
 }
 
 .tapback-glyph {
