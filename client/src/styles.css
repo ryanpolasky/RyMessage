@@ -590,12 +590,12 @@ body {
   top: -22px;
   z-index: 2;
   display: flex;
+  flex-direction: row-reverse;
 }
 
 .from-me .reactions {
   right: 100%;
   margin-right: -12px;
-  flex-direction: row-reverse;
 }
 
 .from-them .reactions {
@@ -603,12 +603,8 @@ body {
   margin-left: -12px;
 }
 
-.from-me .reaction-badge + .reaction-badge {
+.reaction-badge + .reaction-badge {
   margin-right: -10px;
-}
-
-.from-them .reaction-badge + .reaction-badge {
-  margin-left: -10px;
 }
 
 .reaction-badge {
