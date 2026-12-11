@@ -100,6 +100,7 @@ export function useIncomingNotifications(
       if (seenIdsRef.current.has(message.id)) return;
       seenIdsRef.current.add(message.id);
       if (message.isFromMe || message.unsent) return;
+      if (conversationsRef.current.find((c) => c.id === message.conversationId)?.muted) return;
       void notify([message]);
     });
     const offOpen = isDesktop
@@ -158,7 +159,7 @@ export function useIncomingNotifications(
       if (seenIds.has(msg.id)) continue;
       seenIds.add(msg.id);
       const fresh = now - at < FRESH_CATCHUP_MS;
-      if (!msg.isFromMe && !msg.unsent && (c.unreadCount > 0 || fresh) && at >= prevAt) {
+      if (!msg.isFromMe && !msg.unsent && !c.muted && (c.unreadCount > 0 || fresh) && at >= prevAt) {
         missed.push(msg);
       }
     }

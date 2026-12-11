@@ -92,6 +92,7 @@ export interface Conversation {
   unreadCount: number;
   service: Service;
   pinned: boolean;
+  muted?: boolean;
 }
 
 export type BridgeEvent =

@@ -140,6 +140,7 @@ function Messenger({
           selectedId={composing ? null : (store.selected?.id ?? null)}
           onSelect={openConversation}
           onTogglePin={store.togglePin}
+          onToggleMute={store.toggleMute}
           onDelete={store.hideConversation}
           status={store.status}
           connectionLabel={connectionLabel}

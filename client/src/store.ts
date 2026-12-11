@@ -7,6 +7,7 @@ const MAX_ATTACHMENT_BYTES = 100 * 1024 * 1024;
 const PINS_KEY = "rymessage.pins";
 const READ_KEY = "rymessage.readThrough";
 const HIDDEN_KEY = "rymessage.hidden";
+const MUTED_KEY = "rymessage.muted";
 
 function loadRecord<T>(key: string): Record<string, T> {
   try {
@@ -84,6 +85,7 @@ export function useRyMessageStore(bridge: RyMessageBridge) {
   const [pinOverrides, setPinOverrides] = usePersistedRecord<boolean>(PINS_KEY);
   const [readThrough, setReadThrough] = usePersistedRecord<string>(READ_KEY);
   const [hiddenThrough, setHiddenThrough] = usePersistedRecord<string>(HIDDEN_KEY);
+  const [muteOverrides, setMuteOverrides] = usePersistedRecord<boolean>(MUTED_KEY);
   const selectedIdRef = useRef(selectedId);
   selectedIdRef.current = selectedId;
   const capabilitiesRef = useRef(capabilities);
@@ -349,6 +351,13 @@ export function useRyMessageStore(bridge: RyMessageBridge) {
     [setPinOverrides]
   );
 
+  const toggleMute = useCallback(
+    (conversationId: string, currentlyMuted: boolean) => {
+      setMuteOverrides((prev) => ({ ...prev, [conversationId]: !currentlyMuted }));
+    },
+    [setMuteOverrides]
+  );
+
   const hideConversation = useCallback(
     (conversationId: string) => {
       const last = conversationsRef.current?.find((c) => c.id === conversationId)?.lastMessage;
@@ -368,10 +377,11 @@ export function useRyMessageStore(bridge: RyMessageBridge) {
         .map((c) => ({
           ...c,
           pinned: pinOverrides[c.id] ?? c.pinned,
+          muted: muteOverrides[c.id] ?? false,
           unreadCount: coveredBy(readThrough[c.id], c) ? 0 : c.unreadCount,
         }))
     );
-  }, [conversations, pinOverrides, readThrough, hiddenThrough]);
+  }, [conversations, pinOverrides, muteOverrides, readThrough, hiddenThrough]);
 
   const selected = effectiveConversations.find((c) => c.id === selectedId) ?? null;
 
@@ -404,6 +414,7 @@ export function useRyMessageStore(bridge: RyMessageBridge) {
     startConversation,
     setReaction,
     togglePin,
+    toggleMute,
     hideConversation,
   };
 }

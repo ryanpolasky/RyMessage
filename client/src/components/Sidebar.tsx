@@ -14,6 +14,7 @@ interface SidebarProps {
   selectedId: string | null;
   onSelect: (id: string) => void;
   onTogglePin: (id: string, currentlyPinned: boolean) => void;
+  onToggleMute: (id: string, currentlyMuted: boolean) => void;
   onDelete: (id: string) => void;
   status: ConnectionStatus;
   connectionLabel: string;
@@ -56,6 +57,7 @@ export function Sidebar({
   selectedId,
   onSelect,
   onTogglePin,
+  onToggleMute,
   onDelete,
   status,
   connectionLabel,
@@ -202,6 +204,23 @@ export function Sidebar({
             <div className="conversation-text">
               <div className="conversation-top">
                 <span className="conversation-name">{displayName(c)}</span>
+                {c.muted && (
+                  <svg
+                    className="muted-icon"
+                    viewBox="0 0 16 16"
+                    width="12"
+                    height="12"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M6.6 2.7A4 4 0 0 1 12 6v2.3l.9 2.2H9.5M4.5 10.5L3.6 10l.8-2V6a4 4 0 0 1 .5-1.9" />
+                    <path d="M6.5 12.5a1.5 1.5 0 0 0 3 0" />
+                    <path d="M2 2l12 12" />
+                  </svg>
+                )}
                 <span className="conversation-time">
                   {c.lastMessage ? sidebarTimestamp(c.lastMessage.sentAt) : ""}
                 </span>
@@ -251,6 +270,15 @@ export function Sidebar({
               }}
             >
               {menu.conversation.pinned ? "Unpin" : "Pin"}
+            </button>
+            <button
+              className="context-item"
+              onClick={() => {
+                onToggleMute(menu.conversation.id, menu.conversation.muted ?? false);
+                setMenu(null);
+              }}
+            >
+              {menu.conversation.muted ? "Unmute" : "Mute"}
             </button>
             <div className="context-separator" />
             <button
